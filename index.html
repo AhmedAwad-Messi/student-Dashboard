@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="CSS/style.css" />
+  </head>
+  <body>
+    <!-- Offline Banner -->
+    <div id="offline-banner" hidden>
+      You are offline. Your changes are still saved on this device.
+    </div>
+
+    <!-- Header -->
+    <header>
+      <h1 id="greeting">Welcome, student!</h1>
+      <p id="clock"></p>
+      <button id="theme-btn" type="button">Switch to Dark</button>
+    </header>
+
+    <!-- Name Form -->
+    <form id="name-form">
+      <label for="name-input">Your Name</label>
+      <input id="name-input" type="text" />
+      <button type="submit">Save Name</button>
+      <button id="forget-name-btn" type="button">Forget Me</button>
+    </form>
+
+    <!-- Tasks -->
+    <form id="task-form">
+      <label for="task-input">New Task</label>
+      <input id="task-input" type="text" />
+      <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Filter Buttons -->
+    <div>
+      <button class="filter-btn" type="button" data-filter="all">All</button>
+      <button class="filter-btn" type="button" data-filter="pending">
+        Pending
+      </button>
+      <button class="filter-btn" type="button" data-filter="done">Done</button>
+    </div>
+
+    <p id="task-message">No tasks yet.</p>
+    <ul id="task-list"></ul>
+  </body>
+</html>
