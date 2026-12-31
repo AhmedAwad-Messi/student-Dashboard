@@ -167,3 +167,24 @@ taskForm.addEventListener("submit", (event) => {
   taskInput.value = "";
   renderTasks();
 });
+
+// Live Clock
+const clock = document.querySelector("#clock");
+
+const updateClock = () => {
+  clock.textContent = new Date().toLocaleTimeString();
+};
+
+updateClock();
+const clockTimer = setInterval(updateClock, 1000);
+
+// Offline Banner
+const offlineBanner = document.querySelector("#offline-banner");
+
+const updateOnlineStatus = () => {
+  offlineBanner.hidden = navigator.onLine;
+};
+
+updateOnlineStatus();
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
