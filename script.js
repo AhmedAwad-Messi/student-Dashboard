@@ -52,3 +52,81 @@ forgetNameButton.addEventListener("click", () => {
   localStorage.removeItem("student-dashboard:name");
   showGreeting();
 });
+
+// Storage Helpers
+const loadJSON = (key, fallback) => {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
+
+const saveJSON = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn("Could not save data.", error);
+  }
+};
+
+// Tasks
+const taskForm = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const taskList = document.querySelector("#task-list");
+const taskMessage = document.querySelector("#task-message");
+
+let tasks = loadJSON("student-dashboard:tasks", []);
+if (!Array.isArray(tasks)) tasks = [];
+
+const renderTasks = () => {
+  taskList.replaceChildren();
+  taskMessage.textContent = tasks.length === 0 ? "No tasks yet." : "";
+
+  tasks.forEach((task) => {
+    const item = document.createElement("li");
+    if (task.done) item.classList.add("done");
+
+    const text = document.createElement("span");
+    text.textContent = task.text;
+
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.textContent = task.done ? "Undo" : "Done";
+    toggleButton.addEventListener("click", () => {
+      tasks = tasks.map((itemTask) =>
+        itemTask.id === task.id
+          ? { ...itemTask, done: !itemTask.done }
+          : itemTask,
+      );
+      saveJSON("student-dashboard:tasks", tasks);
+      renderTasks();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => {
+      tasks = tasks.filter((itemTask) => itemTask.id !== task.id);
+      saveJSON("student-dashboard:tasks", tasks);
+      renderTasks();
+    });
+
+    item.append(text, toggleButton, deleteButton);
+    taskList.append(item);
+  });
+};
+
+renderTasks();
+
+taskForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = taskInput.value.trim();
+  if (!text) return;
+
+  tasks = [...tasks, { id: Date.now(), text, done: false }];
+  saveJSON("student-dashboard:tasks", tasks);
+  taskInput.value = "";
+  renderTasks();
+});
