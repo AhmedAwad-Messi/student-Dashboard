@@ -52,3 +52,59 @@ forgetNameButton.addEventListener("click", () => {
   localStorage.removeItem("student-dashboard:name");
   showGreeting();
 });
+
+// Storage Helpers
+const loadJSON = (key, fallback) => {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
+
+const saveJSON = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn("Could not save data.", error);
+  }
+};
+
+// Tasks
+const taskForm = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const taskList = document.querySelector("#task-list");
+const taskMessage = document.querySelector("#task-message");
+
+let tasks = loadJSON("student-dashboard:tasks", []);
+if (!Array.isArray(tasks)) tasks = [];
+
+const renderTasks = () => {
+  taskList.replaceChildren();
+  taskMessage.textContent = tasks.length === 0 ? "No tasks yet." : "";
+
+  tasks.forEach((task) => {
+    const item = document.createElement("li");
+    if (task.done) item.classList.add("done");
+
+    const text = document.createElement("span");
+    text.textContent = task.text;
+
+    item.append(text);
+    taskList.append(item);
+  });
+};
+
+renderTasks();
+
+taskForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = taskInput.value.trim();
+  if (!text) return;
+
+  tasks = [...tasks, { id: Date.now(), text, done: false }];
+  saveJSON("student-dashboard:tasks", tasks);
+  taskInput.value = "";
+  renderTasks();
+});
