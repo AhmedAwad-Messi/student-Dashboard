@@ -91,7 +91,29 @@ const renderTasks = () => {
     const text = document.createElement("span");
     text.textContent = task.text;
 
-    item.append(text);
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.textContent = task.done ? "Undo" : "Done";
+    toggleButton.addEventListener("click", () => {
+      tasks = tasks.map((itemTask) =>
+        itemTask.id === task.id
+          ? { ...itemTask, done: !itemTask.done }
+          : itemTask,
+      );
+      saveJSON("student-dashboard:tasks", tasks);
+      renderTasks();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => {
+      tasks = tasks.filter((itemTask) => itemTask.id !== task.id);
+      saveJSON("student-dashboard:tasks", tasks);
+      renderTasks();
+    });
+
+    item.append(text, toggleButton, deleteButton);
     taskList.append(item);
   });
 };
