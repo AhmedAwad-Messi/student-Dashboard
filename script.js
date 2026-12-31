@@ -80,11 +80,37 @@ const taskMessage = document.querySelector("#task-message");
 let tasks = loadJSON("student-dashboard:tasks", []);
 if (!Array.isArray(tasks)) tasks = [];
 
-const renderTasks = () => {
-  taskList.replaceChildren();
-  taskMessage.textContent = tasks.length === 0 ? "No tasks yet." : "";
+const filterButtons = document.querySelectorAll(".filter-btn");
 
-  tasks.forEach((task) => {
+const getFilterFromUrl = () => {
+  const filter = new URLSearchParams(window.location.search).get("filter");
+  return filter === "pending" || filter === "done" ? filter : "all";
+};
+
+let currentFilter = getFilterFromUrl();
+
+const renderTasks = () => {
+  const visibleTasks = tasks.filter((task) => {
+    if (currentFilter === "pending") return !task.done;
+    if (currentFilter === "done") return task.done;
+    return true;
+  });
+
+  taskList.replaceChildren();
+
+  if (tasks.length === 0) {
+    taskMessage.textContent = "No tasks yet.";
+  } else if (visibleTasks.length === 0) {
+    taskMessage.textContent = "No tasks in this view.";
+  } else {
+    taskMessage.textContent = "";
+  }
+
+  filterButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.filter === currentFilter);
+  });
+
+  visibleTasks.forEach((task) => {
     const item = document.createElement("li");
     if (task.done) item.classList.add("done");
 
@@ -117,6 +143,17 @@ const renderTasks = () => {
     taskList.append(item);
   });
 };
+
+// URL Filter
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
+    const url = new URL(window.location.href);
+    url.searchParams.set("filter", currentFilter);
+    window.history.replaceState(null, "", url);
+    renderTasks();
+  });
+});
 
 renderTasks();
 
